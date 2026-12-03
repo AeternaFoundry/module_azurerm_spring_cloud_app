@@ -66,6 +66,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.spring_cloud_apps : (
+        can(regex("^([a-z])([a-z\\d-]{2,30})([a-z\\d])$", v.name))
+      )
+    ])
+    error_message = "must begin with a letter, end with a letter or number, contain only lowercase letters, numbers and hyphens. The value must be between 4 and 32 characters long"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.spring_cloud_apps : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -90,10 +98,34 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.spring_cloud_apps : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.spring_cloud_apps : (
+        can(regex("^([a-z])([a-z\\d-]{2,30})([a-z\\d])$", v.service_name))
+      )
+    ])
+    error_message = "must begin with a letter, end with a letter or number, contain only lowercase letters, numbers and hyphens. The value must be between 4 and 32 characters long"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.spring_cloud_apps : (
         v.addon_json == null || (can(jsondecode(v.addon_json)))
       )
     ])
     error_message = "must be valid JSON"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.spring_cloud_apps : (
+        v.identity == null || (contains(["UserAssigned", "SystemAssigned", "SystemAssigned, UserAssigned"], v.identity.type))
+      )
+    ])
+    error_message = "must be one of: UserAssigned, SystemAssigned, SystemAssigned, UserAssigned"
   }
   validation {
     condition = alltrue([
@@ -130,6 +162,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.spring_cloud_apps : (
+        v.ingress_settings == null || (v.ingress_settings.backend_protocol == null || (contains(["Default", "GRPC"], v.ingress_settings.backend_protocol)))
+      )
+    ])
+    error_message = "must be one of: Default, GRPC"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.spring_cloud_apps : (
         v.ingress_settings == null || (v.ingress_settings.read_timeout_in_seconds == null || (v.ingress_settings.read_timeout_in_seconds >= 0))
       )
     ])
@@ -142,6 +182,14 @@ EOT
       )
     ])
     error_message = "must be at least 0"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.spring_cloud_apps : (
+        v.ingress_settings == null || (v.ingress_settings.session_affinity == null || (contains(["Cookie", "None"], v.ingress_settings.session_affinity)))
+      )
+    ])
+    error_message = "must be one of: Cookie, None"
   }
   validation {
     condition = alltrue([
@@ -159,6 +207,14 @@ EOT
     ])
     error_message = "must be between 0 and 50"
   }
-  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.spring_cloud_apps : (
+        v.persistent_disk == null || (v.persistent_disk.mount_path == null || ((length(v.persistent_disk.mount_path) >= 2 && length(v.persistent_disk.mount_path) <= 255) && (can(regex("^(?:\\/(?:[a-zA-Z][a-zA-Z0-9]*))+$", v.persistent_disk.mount_path)))))
+      )
+    ])
+    error_message = "all of: must be between 2 and 255 characters; is not valid, must match the regular expression ^(?:\\/(?:[a-zA-Z][a-zA-Z0-9]*))+$"
+  }
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
