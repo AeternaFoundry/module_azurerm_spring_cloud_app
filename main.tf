@@ -47,5 +47,15 @@ resource "azurerm_spring_cloud_app" "spring_cloud_apps" {
       size_in_gb = persistent_disk.value.size_in_gb
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 

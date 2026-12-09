@@ -29,6 +29,11 @@ Optional:
     - persistent_disk (block):
         - mount_path (optional)
         - size_in_gb (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -61,6 +66,12 @@ EOT
     persistent_disk = optional(object({
       mount_path = optional(string)
       size_in_gb = number
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
   }))
   validation {
