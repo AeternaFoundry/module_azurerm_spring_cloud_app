@@ -136,7 +136,15 @@ EOT
         v.identity == null || (contains(["UserAssigned", "SystemAssigned", "SystemAssigned, UserAssigned"], v.identity.type))
       )
     ])
-    error_message = "must be one of: UserAssigned, SystemAssigned, SystemAssigned, UserAssigned"
+    error_message = "must be one of: \"UserAssigned\", \"SystemAssigned\", \"SystemAssigned, UserAssigned\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.spring_cloud_apps : (
+        v.identity == null || (v.identity.identity_ids == null || (alltrue([for x in v.identity.identity_ids : can(regex("^(/[^/]+/[^/]+)+$", x))])))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -176,7 +184,7 @@ EOT
         v.ingress_settings == null || (v.ingress_settings.backend_protocol == null || (contains(["Default", "GRPC"], v.ingress_settings.backend_protocol)))
       )
     ])
-    error_message = "must be one of: Default, GRPC"
+    error_message = "must be one of: \"Default\", \"GRPC\""
   }
   validation {
     condition = alltrue([
@@ -200,7 +208,7 @@ EOT
         v.ingress_settings == null || (v.ingress_settings.session_affinity == null || (contains(["Cookie", "None"], v.ingress_settings.session_affinity)))
       )
     ])
-    error_message = "must be one of: Cookie, None"
+    error_message = "must be one of: \"Cookie\", \"None\""
   }
   validation {
     condition = alltrue([
@@ -226,6 +234,5 @@ EOT
     ])
     error_message = "all of: must be between 2 and 255 characters; is not valid, must match the regular expression ^(?:\\/(?:[a-zA-Z][a-zA-Z0-9]*))+$"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
